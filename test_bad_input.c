@@ -406,6 +406,33 @@ static void test_mgm_ivlen(const char *name, int block)
     EVP_CIPHER_free(fetched);
 }
 
+/* --- key wrap without input --- */
+
+/* An update with no input but a length: an error, not a read of NULL */
+static void test_wrap_null_input(const char *name)
+{
+    static const unsigned char key[64] = { 0 }, iv[8] = { 0 };
+    EVP_CIPHER *fetched = EVP_CIPHER_fetch(NULL, name, NULL);
+    const EVP_CIPHER *cipher = fetched;
+    EVP_CIPHER_CTX *ctx;
+    unsigned char out[64];
+    int outl = 0;
+
+    if (cipher == NULL)
+        cipher = EVP_get_cipherbyname(name);
+    if (cipher == NULL) {
+        ERR_clear_error();
+        return;
+    }
+    printf("Update without input, %s\n", name);
+    T(ctx = EVP_CIPHER_CTX_new());
+    T(EVP_EncryptInit_ex(ctx, cipher, NULL, key, iv) > 0);
+    check("  NULL and 32 bytes",
+          EVP_EncryptUpdate(ctx, out, &outl, NULL, 32) > 0, 0);
+    EVP_CIPHER_CTX_free(ctx);
+    EVP_CIPHER_free(fetched);
+}
+
 /* --- keys without a part --- */
 
 /*
@@ -464,6 +491,8 @@ int main(void)
     test_cipher_params(SN_kuznyechik_ctr_acpkm);
     test_mgm_ivlen("kuznyechik-mgm", 16);
     test_mgm_ivlen("magma-mgm", 8);
+    test_wrap_null_input("magma-kexp15");
+    test_wrap_null_input("kuznyechik-kexp15");
     test_partial_keys("gost2012_256", "TCA",
                       "-----BEGIN GOST2012_256 PARAMETERS-----\n"
                       "BgkqhQMHAQIBAQE=\n"
