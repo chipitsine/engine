@@ -107,6 +107,19 @@ jobs:
             - run: .github/before_script.sh
             - run: .github/script.sh
 
+    # GCC static analyzer (-fanalyzer). Kept separate from ASAN/UBSan because
+    # sanitizer instrumentation can cause false-positive analyzer warnings.
+    gcc-openssl-3-5-10-patch-analyzer:
+        runs-on: ubuntu-latest
+        if: ${{ github.event_name != 'schedule' }}
+        env:
+            PATCH_OPENSSL: 1
+            GOST_CMAKE_ARGS: -DANALYZER=ON
+        steps:
+            - uses: actions/checkout@v7
+            - run: .github/before_script.sh
+            - run: .github/script.sh
+
     macos-provider-openssl-3-5-10-patch:
         runs-on: macos-latest
         if: ${{ github.event_name != 'schedule' }}
