@@ -81,6 +81,10 @@ static int wrap_do(GOST_cipher_ctx *ctx, unsigned char *out,
 	if (out == NULL)
 		return outlen;
 
+	/* a length without the input */
+	if (in == NULL)
+		return -1;
+
 	if (cctx->done || inl > need - cctx->wrap_count)
 		return -1;
 
